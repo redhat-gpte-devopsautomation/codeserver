@@ -33,6 +33,19 @@ jobs:
             echo "::error::Expected a version in X.Y.Z or vX.Y.Z format."
             exit 1
           fi
+          configured_version=$(sed -n 's/^CODE_SERVER_VERSION="\([^"]*\)"/\1/p' build.sh)
+          if [[ "$version" != "$configured_version" ]]; then
+            echo "::error file=build.sh::Tag '${GITHUB_REF_NAME}' does not match CODE_SERVER_VERSION ('${configured_version}') in build.sh. Push the tag 'v${configured_version}' if that is the intended release."
+            exit 1
+          fi
+
+          rpm_url="https://github.com/coder/code-server/releases/download/v${version}/code-server-${version}-amd64.rpm"
+          if ! curl --fail --silent --show-error --head --location --retry 3 \
+              --connect-timeout 10 --max-time 30 --output /dev/null "$rpm_url"; then
+            echo "::error::Could not verify the upstream code-server AMD64 RPM for v${version}: ${rpm_url}"
+            exit 1
+          fi
+
           maven_version=$(sed -n 's/^MAVEN_VERSION="\([^"]*\)"/\1/p' build.sh)
           ocp_version=$(sed -n 's/^OCP_VERSION="\([^"]*\)"/\1/p' build.sh)
           echo "version=$version" >> "$GITHUB_OUTPUT"

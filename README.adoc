@@ -58,8 +58,12 @@ Images are built and published automatically to `quay.io/gpte-devops-automation`
 [source,bash]
 ----
 git tag vX.Y.Z
-git push origin main --tags
+git push origin main
+git push origin vX.Y.Z
 ----
+
+Use the same `X.Y.Z` as `CODE_SERVER_VERSION` in the tagged commit.
+Before building, the workflow checks that the tag matches `build.sh` and that the upstream release has a downloadable AMD64 RPM.
 
 The workflow builds five images in parallel where possible:
 
